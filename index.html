@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard</title>
+
+<style>
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", sans-serif;
+}
+
+/* BACKGROUND ANIMATION */
+body {
+    height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #1c1c3c);
+    background-size: 400% 400%;
+    animation: gradientBG 12s ease infinite;
+    display: flex;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 230px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border-right: 1px solid rgba(255,255,255,0.1);
+    padding: 25px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: all 0.3s ease;
+}
+
+.sidebar h2 {
+    color: white;
+    margin-bottom: 20px;
+}
+
+.nav-btn {
+    padding: 12px;
+    border-radius: 10px;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.nav-btn:hover {
+    background: rgba(255,255,255,0.15);
+}
+
+/* MAIN CONTENT */
+.content {
+    flex: 1;
+    padding: 40px;
+    overflow-y: auto;
+    color: white;
+}
+
+.section {
+    display: none;
+    animation: fadeIn 0.4s ease;
+}
+
+.section.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* GAME CARDS */
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.game-card {
+    position: relative;
+    height: 180px;
+    border-radius: 18px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: 0.35s ease;
+    display: flex;
+    align-items: flex-end;
+    padding: 15px;
+    color: white;
+    font-weight: bold;
+    font-size: 18px;
+    background-size: cover;
+    background-position: center;
+}
+
+.game-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+}
+
+.game-card span {
+    position: relative;
+    z-index: 2;
+}
+
+.game-card:hover {
+    transform: scale(1.05);
+}
+
+/* SEARCH CONTAINER */
+.search-container {
+    position: relative;
+    width: 50px;
+    height: 45px;
+    transition: 0.4s cubic-bezier(.77,0,.18,1);
+    margin-bottom: 25px;
+}
+
+.search-container.active {
+    width: 300px;
+}
+
+.search-input {
+    width: 100%;
+    height: 100%;
+    border-radius: 50px;
+    border: none;
+    outline: none;
+    padding: 0 45px 0 20px;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    color: white;
+    font-size: 15px;
+    opacity: 0;
+    transition: 0.3s ease;
+}
+
+.search-container.active .search-input {
+    opacity: 1;
+}
+
+.search-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 45px;
+    width: 45px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    color: white;
+    cursor: pointer;
+    font-size: 18px;
+    transition: 0.3s ease;
+}
+
+.search-btn:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+/* FULLSCREEN IFRAME */
+#gameFrameContainer {
+    position: fixed;
+    inset: 0;
+    background: black;
+    display: none;
+    flex-direction: column;
+    z-index: 9999; /* important */
+}
+
+#gameFrame {
+    flex: 1;
+    width: 100%;
+    border: none;
+}
+body.game-open .sidebar,
+body.game-open .content {
+    display: none;
+}
+
+.close-btn {
+    padding: 12px;
+    background: #111;
+    color: white;
+    cursor: pointer;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Dashboard</h2>
+    <div class="nav-btn" onclick="showSection('home')">Home</div>
+    <div class="nav-btn" onclick="showSection('games')">Games</div>
+    <div class="nav-btn" onclick="showSection('apps')">Apps</div>
+    <div class="nav-btn" onclick="showSection('proxy')">Proxy</div>
+</div>
+
+<div class="content">
+
+    <!-- HOME -->
+    <div id="home" class="section active">
+        <h1>Home</h1>
+        <p>Welcome to your dashboard.</p>
+        <br><br>
+        <p>🔥 Placeholder Content</p>
+        <p>🚀 Add widgets here</p>
+    </div>
+
+    <!-- GAMES -->
+    <div id="games" class="section">
+    <h1>Games</h1>
+    <br>
+
+    <!-- SEARCH BAR -->
+    <div class="search-container" id="searchContainer">
+        <input type="text" class="search-input" id="searchInput" placeholder="Search games...">
+        <button class="search-btn" onclick="toggleSearch()">🔍</button>
+    </div>
+
+    <div class="game-grid" id="gameGrid">
+
+        <div class="game-card"
+            data-name="Genetry Dash"
+            style="background-image: url('td/genetry1-1.png');"
+            onclick="openGame('/games/gd/index.html')">
+            <span>Genetry Dash</span>
+        </div>
+
+        <div class="game-card"
+            data-name="Genetry Dash Wide"
+            style="background-image: url('td/genetry2-2.png');"
+            onclick="openGame('/games/gd/wide/index.html')">
+            <span>Genetry Dash Wide</span>
+        </div>
+
+        <div class="game-card"
+            data-name="Slope"
+            style="background-image: url('td/slope-3.png');"
+            onclick="openGame('/games/slope/Slope-main/index.html')">
+            <span>Slope</span>
+        </div>
+        <div class="game-card"
+            data-name="Territorial.io"
+            style="background-image: url('td/ter.io-4.png');"
+            onclick="openGame('/games/ter.io/latest.html')">
+            <span>Territorial.io</span>
+        </div>
+        <div class="game-card"
+            data-name="Paper.io"
+            style="background-image: url('td/paperio-5.jpg');"
+            onclick="openGame('/games/paperio/index.html')">
+            <span>Paper.io</span>
+        </div>
+        <div class="game-card"
+            data-name="Cookie Clicker"
+            style="background-image: url('td/click-6.png');"
+            onclick="openGame('/games/cclick/index.html')">
+            <span>Cookie Clicker</span>
+        </div>
+        <div class="game-card"
+            data-name="Tomb of the Mask"
+            style="background-image: url('td/tomb-7.png');"
+            onclick="openGame('/games/tomb/tomb/index.html')">
+            <span>Tomb of the Mask</span>
+        </div>
+        <div class="game-card"
+            data-name="Slither"
+            style="background-image: url('td/slither-8.png');"
+            onclick="openGame('/games/slither/slither-master/slither-container.html')">
+            <span>Slither</span>
+        </div>
+        <div class="game-card"
+            data-name="Highway Racer"
+            style="background-image: url('td/hr1-9.jpg');"
+            onclick="openGame('/games/hr1/index.html')">
+            <span>Highway Racer</span>
+        </div>
+        <div class="game-card"
+            data-name="Super Mario 64"
+            style="background-image: url('td/sm-10.png');"
+            onclick="openGame('/games/sm64/index.html')">
+            <span>Super Mario 64</span>
+        </div>
+        <div class="game-card"
+            data-name="Space Waves"
+            style="background-image: url('td/swaves-11.png');"
+            onclick="openGame('/games/swaves/space-waves/index.html')">
+            <span>Space Waves</span>
+        </div>
+        <div class="game-card"
+            data-name="Geometry Dash Subzero"
+            style="background-image: url('td/gdsz-12.jpg');"
+            onclick="openGame('/games/swaves/gdsz.html')">
+            <span>Geometry Dash Subzero</span>
+        </div>
+        <div class="game-card"
+            data-name="Geometry Dash World"
+            style="background-image: url('td/gdw-13.jpg');"
+            onclick="openGame('/games/swaves/gdw.html')">
+            <span>Geometry Dash World</span>
+        </div>
+        <div class="game-card"
+            data-name="Stack"
+            style="background-image: url('td/stack-14.png');"
+            onclick="openGame('/games/stack/index.html')">
+            <span>Stack</span>
+        </div>
+    </div>
+</div>
+
+    <!-- APPS -->
+    <div id="apps" class="section">
+        <h1>Apps</h1>
+        <p>Apps placeholder section.</p>
+    </div>
+
+    <!-- PROXY -->
+    <div id="proxy" class="section">
+        <h1>Proxy</h1>
+        <p>Proxy placeholder section.</p>
+    </div>
+
+</div>
+
+<!-- FULLSCREEN GAME -->
+<div id="gameFrameContainer">
+    <div class="close-btn" onclick="closeGame()">Close Game</div>
+    <iframe id="gameFrame"></iframe>
+</div>
+
+<script>
+function showSection(id) {
+    document.querySelectorAll('.section').forEach(sec => {
+        sec.classList.remove('active');
+    });
+    document.getElementById(id).classList.add('active');
+}
+
+function openGame(url) {
+    document.getElementById("gameFrame").src = url;
+    document.getElementById("gameFrameContainer").style.display = "flex";
+}
+
+function closeGame() {
+    document.getElementById("gameFrame").src = "";
+    document.getElementById("gameFrameContainer").style.display = "none";
+}
+
+function toggleSearch() {
+    const container = document.getElementById("searchContainer");
+    const input = document.getElementById("searchInput");
+
+    container.classList.toggle("active");
+
+    if (container.classList.contains("active")) {
+        input.focus();
+    } else {
+        input.value = "";
+        filterGames();
+    }
+}
+
+document.getElementById("searchInput").addEventListener("input", filterGames);
+
+function filterGames() {
+    const query = document.getElementById("searchInput").value.toLowerCase();
+    const games = document.querySelectorAll(".game-card");
+
+    games.forEach(game => {
+        const name = game.getAttribute("data-name").toLowerCase();
+        game.style.display = name.includes(query) ? "flex" : "none";
+    });
+}
+function openGame(url) {
+    document.getElementById("gameFrame").src = url;
+    document.getElementById("gameFrameContainer").style.display = "flex";
+    document.body.classList.add("game-open");
+}
+
+function closeGame() {
+    document.getElementById("gameFrame").src = "";
+    document.getElementById("gameFrameContainer").style.display = "none";
+    document.body.classList.remove("game-open");
+}
+</script>
+
+</body>
+</html>
